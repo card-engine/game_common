@@ -127,6 +127,7 @@ func InitPlayer(rdb *redis.Client, db *gorm.DB, appId string, playerId string, s
 		"brand", brand, // 品牌
 		"gameId", gameId, // 游戏ID
 		"currency", appInfo.Currency, // 货币类型
+		"currencySymbol", appInfo.CurrencySymbol, // 货币符号
 		"aId", strconv.FormatUint(playerInfo.AId, 10), // 用户ID
 	}).Err()
 
@@ -154,15 +155,16 @@ func InitPlayer(rdb *redis.Client, db *gorm.DB, appId string, playerId string, s
 
 // PlayerInfo 定义玩家信息结构体
 type PlayerInfo struct {
-	RTP      string  `json:"rtp"`
-	AppID    string  `json:"appId"`
-	PlayerID string  `json:"playerId"`
-	Brand    string  `json:"brand"`
-	Lang     string  `json:"lang"` //玩家所使用的语言
-	GameID   string  `json:"gameId"`
-	Currency string  `json:"currency"`
-	Balance  float64 `json:"balance"`
-	AId      uint64  `json:"aId"`
+	RTP            string  `json:"rtp"`
+	AppID          string  `json:"appId"`
+	PlayerID       string  `json:"playerId"`
+	Brand          string  `json:"brand"`
+	Lang           string  `json:"lang"` //玩家所使用的语言
+	GameID         string  `json:"gameId"`
+	Currency       string  `json:"currency"`
+	CurrencySymbol string  `json:"currencySymbol"`
+	Balance        float64 `json:"balance"`
+	AId            uint64  `json:"aId"`
 }
 
 // Deprecated: 通过 token 从 Redis 获取玩家指定信息, 请使用GetPlayerByAppAndPlayerId
@@ -191,6 +193,7 @@ func GetPlayerInfoByToken(rdb *redis.Client, token string) (*PlayerInfo, error) 
 	playerInfo.Brand = values["brand"]
 	playerInfo.GameID = values["gameId"]
 	playerInfo.Currency = values["currency"]
+	playerInfo.CurrencySymbol = values["currencySymbol"]
 	aIdStr, ok := values["aId"]
 	if ok {
 		playerInfo.AId, err = strconv.ParseUint(aIdStr, 10, 64)
@@ -483,6 +486,7 @@ func GetPlayerByAppAndPlayerId(rdb *redis.Client, appId, playerId string) (*Play
 	playerInfo.Brand = values["brand"]
 	playerInfo.GameID = values["gameId"]
 	playerInfo.Currency = values["currency"]
+	playerInfo.CurrencySymbol = values["currencySymbol"]
 	aIdStr, ok := values["aId"]
 	if ok {
 		playerInfo.AId, err = strconv.ParseUint(aIdStr, 10, 64)
