@@ -142,6 +142,7 @@ type BetRequest struct {
 	TransactionId    string                 `protobuf:"bytes,12,opt,name=transactionId,proto3" json:"transactionId,omitempty"`            // 下注交易id
 	IsFree           bool                   `protobuf:"varint,13,opt,name=isFree,proto3" json:"isFree,omitempty"`                         // 是否免费模式
 	PreTransactionId string                 `protobuf:"bytes,14,opt,name=preTransactionId,proto3" json:"preTransactionId,omitempty"`      // 上一次下注交易id
+	ProxyModel       string                 `protobuf:"bytes,15,opt,name=proxyModel,proto3" json:"proxyModel,omitempty"`                  // 代理模式：默认空自研，Gxx/Api5/Yono/Ai777等
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -274,6 +275,13 @@ func (x *BetRequest) GetPreTransactionId() string {
 	return ""
 }
 
+func (x *BetRequest) GetProxyModel() string {
+	if x != nil {
+		return x.ProxyModel
+	}
+	return ""
+}
+
 type BetReply struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Currency      string                 `protobuf:"bytes,1,opt,name=currency,proto3" json:"currency,omitempty"`
@@ -339,6 +347,7 @@ type WinRequest struct {
 	BetTransactionId string                 `protobuf:"bytes,9,opt,name=betTransactionId,proto3" json:"betTransactionId,omitempty"`  // 下注交易id(必填，用来查关联下注记录)
 	GameData         []byte                 `protobuf:"bytes,10,opt,name=game_data,json=gameData,proto3" json:"game_data,omitempty"` // 游戏数据
 	IsFinished       bool                   `protobuf:"varint,11,opt,name=isFinished,proto3" json:"isFinished,omitempty"`            //本局是否结束
+	ProxyModel       string                 `protobuf:"bytes,12,opt,name=proxyModel,proto3" json:"proxyModel,omitempty"`             // 代理模式：默认空自研，Gxx/Api5/Yono/Ai777等
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -450,6 +459,13 @@ func (x *WinRequest) GetIsFinished() bool {
 	return false
 }
 
+func (x *WinRequest) GetProxyModel() string {
+	if x != nil {
+		return x.ProxyModel
+	}
+	return ""
+}
+
 type WinReply struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Currency      string                 `protobuf:"bytes,1,opt,name=currency,proto3" json:"currency,omitempty"`
@@ -520,6 +536,7 @@ type RefundRequest struct {
 	GameBrand        string                 `protobuf:"bytes,6,opt,name=gameBrand,proto3" json:"gameBrand,omitempty"`               //游戏品牌
 	GameId           string                 `protobuf:"bytes,7,opt,name=gameId,proto3" json:"gameId,omitempty"`                     //游戏id
 	BetTransactionId string                 `protobuf:"bytes,8,opt,name=betTransactionId,proto3" json:"betTransactionId,omitempty"` // 下注交易id(必填，用来查关联下注记录)
+	ProxyModel       string                 `protobuf:"bytes,9,opt,name=proxyModel,proto3" json:"proxyModel,omitempty"`             // 代理模式：默认空自研，Gxx/Api5/Yono/Ai777等
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -606,6 +623,13 @@ func (x *RefundRequest) GetGameId() string {
 func (x *RefundRequest) GetBetTransactionId() string {
 	if x != nil {
 		return x.BetTransactionId
+	}
+	return ""
+}
+
+func (x *RefundRequest) GetProxyModel() string {
+	if x != nil {
+		return x.ProxyModel
 	}
 	return ""
 }
@@ -1376,6 +1400,7 @@ type TransactionRequest struct {
 	PreTransactionId string                 `protobuf:"bytes,14,opt,name=preTransactionId,proto3" json:"preTransactionId,omitempty"`      // 上一次交易id
 	TransactionType  string                 `protobuf:"bytes,15,opt,name=transactionType,proto3" json:"transactionType,omitempty"`        // 交易类型: bet-下注, win-派彩, refund-退钱
 	CreatedAt        *timestamppb.Timestamp `protobuf:"bytes,16,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	ProxyModel       string                 `protobuf:"bytes,17,opt,name=proxyModel,proto3" json:"proxyModel,omitempty"` // 代理模式：默认空自研，Gxx/Api5/Yono/Ai777等
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -1522,6 +1547,13 @@ func (x *TransactionRequest) GetCreatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *TransactionRequest) GetProxyModel() string {
+	if x != nil {
+		return x.ProxyModel
+	}
+	return ""
+}
+
 type TransactionReply struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Currency      string                 `protobuf:"bytes,1,opt,name=currency,proto3" json:"currency,omitempty"`
@@ -1595,6 +1627,7 @@ type TransferRequest struct {
 	IsBuy          bool                   `protobuf:"varint,17,opt,name=is_buy,json=isBuy,proto3" json:"is_buy,omitempty"`
 	BetTid         string                 `protobuf:"bytes,18,opt,name=bet_tid,json=betTid,proto3" json:"bet_tid,omitempty"`                         // 关联下注 tid，非必填
 	SettlementType string                 `protobuf:"bytes,19,opt,name=settlement_type,json=settlementType,proto3" json:"settlement_type,omitempty"` // 空/sync | session | transfer
+	ProxyModel     string                 `protobuf:"bytes,20,opt,name=proxyModel,proto3" json:"proxyModel,omitempty"`                               // 代理模式：默认空自研，Gxx/Api5/Yono/Ai777等
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -1758,6 +1791,13 @@ func (x *TransferRequest) GetBetTid() string {
 func (x *TransferRequest) GetSettlementType() string {
 	if x != nil {
 		return x.SettlementType
+	}
+	return ""
+}
+
+func (x *TransferRequest) GetProxyModel() string {
+	if x != nil {
+		return x.ProxyModel
 	}
 	return ""
 }
@@ -2040,7 +2080,7 @@ const file_api_game_v1_game_proto_rawDesc = "" +
 	"\bcurrency\x18\x02 \x01(\tR\bcurrency\"D\n" +
 	"\fBalanceReply\x12\x1a\n" +
 	"\bcurrency\x18\x01 \x01(\tR\bcurrency\x12\x18\n" +
-	"\abalance\x18\x02 \x01(\x01R\abalance\"\x9a\x03\n" +
+	"\abalance\x18\x02 \x01(\x01R\abalance\"\xba\x03\n" +
 	"\n" +
 	"BetRequest\x12\x1a\n" +
 	"\bplayerId\x18\x01 \x01(\tR\bplayerId\x12\x18\n" +
@@ -2060,10 +2100,13 @@ const file_api_game_v1_game_proto_rawDesc = "" +
 	"\atraceId\x18\v \x01(\tR\atraceId\x12$\n" +
 	"\rtransactionId\x18\f \x01(\tR\rtransactionId\x12\x16\n" +
 	"\x06isFree\x18\r \x01(\bR\x06isFree\x12*\n" +
-	"\x10preTransactionId\x18\x0e \x01(\tR\x10preTransactionId\"@\n" +
+	"\x10preTransactionId\x18\x0e \x01(\tR\x10preTransactionId\x12\x1e\n" +
+	"\n" +
+	"proxyModel\x18\x0f \x01(\tR\n" +
+	"proxyModel\"@\n" +
 	"\bBetReply\x12\x1a\n" +
 	"\bcurrency\x18\x01 \x01(\tR\bcurrency\x12\x18\n" +
-	"\abalance\x18\x02 \x01(\x01R\abalance\"\xc1\x02\n" +
+	"\abalance\x18\x02 \x01(\x01R\abalance\"\xe1\x02\n" +
 	"\n" +
 	"WinRequest\x12\x1a\n" +
 	"\bplayerId\x18\x01 \x01(\tR\bplayerId\x12\x18\n" +
@@ -2081,11 +2124,14 @@ const file_api_game_v1_game_proto_rawDesc = "" +
 	" \x01(\fR\bgameData\x12\x1e\n" +
 	"\n" +
 	"isFinished\x18\v \x01(\bR\n" +
-	"isFinished\"b\n" +
+	"isFinished\x12\x1e\n" +
+	"\n" +
+	"proxyModel\x18\f \x01(\tR\n" +
+	"proxyModel\"b\n" +
 	"\bWinReply\x12\x1a\n" +
 	"\bcurrency\x18\x01 \x01(\tR\bcurrency\x12\x18\n" +
 	"\abalance\x18\x02 \x01(\x01R\abalance\x12 \n" +
-	"\vhashBalance\x18\x03 \x01(\bR\vhashBalance\"\xf5\x01\n" +
+	"\vhashBalance\x18\x03 \x01(\bR\vhashBalance\"\x95\x02\n" +
 	"\rRefundRequest\x12\x1a\n" +
 	"\bplayerId\x18\x01 \x01(\tR\bplayerId\x12\x18\n" +
 	"\aroundId\x18\x02 \x01(\tR\aroundId\x12\x1e\n" +
@@ -2096,7 +2142,10 @@ const file_api_game_v1_game_proto_rawDesc = "" +
 	"\x03bet\x18\x05 \x01(\x01R\x03bet\x12\x1c\n" +
 	"\tgameBrand\x18\x06 \x01(\tR\tgameBrand\x12\x16\n" +
 	"\x06gameId\x18\a \x01(\tR\x06gameId\x12*\n" +
-	"\x10betTransactionId\x18\b \x01(\tR\x10betTransactionId\"?\n" +
+	"\x10betTransactionId\x18\b \x01(\tR\x10betTransactionId\x12\x1e\n" +
+	"\n" +
+	"proxyModel\x18\t \x01(\tR\n" +
+	"proxyModel\"?\n" +
 	"\vRefundReply\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12\x18\n" +
 	"\abalance\x18\x02 \x01(\x01R\abalance\".\n" +
@@ -2161,7 +2210,7 @@ const file_api_game_v1_game_proto_rawDesc = "" +
 	"\bgameName\x18\x02 \x01(\tR\bgameName\x12\"\n" +
 	"\fgameFullName\x18\x03 \x01(\tR\fgameFullName\x12\x1a\n" +
 	"\bgameType\x18\x04 \x01(\tR\bgameType\x12\x1c\n" +
-	"\tgameBrand\x18\x05 \x01(\tR\tgameBrand\"\x8d\x04\n" +
+	"\tgameBrand\x18\x05 \x01(\tR\tgameBrand\"\xad\x04\n" +
 	"\x12TransactionRequest\x12\x1a\n" +
 	"\bplayerId\x18\x01 \x01(\tR\bplayerId\x12\x18\n" +
 	"\aroundId\x18\x02 \x01(\tR\aroundId\x12\x1e\n" +
@@ -2183,10 +2232,13 @@ const file_api_game_v1_game_proto_rawDesc = "" +
 	"\x10preTransactionId\x18\x0e \x01(\tR\x10preTransactionId\x12(\n" +
 	"\x0ftransactionType\x18\x0f \x01(\tR\x0ftransactionType\x129\n" +
 	"\n" +
-	"created_at\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"H\n" +
+	"created_at\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12\x1e\n" +
+	"\n" +
+	"proxyModel\x18\x11 \x01(\tR\n" +
+	"proxyModel\"H\n" +
 	"\x10TransactionReply\x12\x1a\n" +
 	"\bcurrency\x18\x01 \x01(\tR\bcurrency\x12\x18\n" +
-	"\abalance\x18\x02 \x01(\x01R\abalance\"\xb0\x04\n" +
+	"\abalance\x18\x02 \x01(\x01R\abalance\"\xd0\x04\n" +
 	"\x0fTransferRequest\x12\x10\n" +
 	"\x03tid\x18\x01 \x01(\tR\x03tid\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\tR\bplayerId\x12\x1d\n" +
@@ -2211,7 +2263,10 @@ const file_api_game_v1_game_proto_rawDesc = "" +
 	"\x06is_end\x18\x10 \x01(\bR\x05isEnd\x12\x15\n" +
 	"\x06is_buy\x18\x11 \x01(\bR\x05isBuy\x12\x17\n" +
 	"\abet_tid\x18\x12 \x01(\tR\x06betTid\x12'\n" +
-	"\x0fsettlement_type\x18\x13 \x01(\tR\x0esettlementType\"E\n" +
+	"\x0fsettlement_type\x18\x13 \x01(\tR\x0esettlementType\x12\x1e\n" +
+	"\n" +
+	"proxyModel\x18\x14 \x01(\tR\n" +
+	"proxyModel\"E\n" +
 	"\rTransferReply\x12\x18\n" +
 	"\abalance\x18\x01 \x01(\x01R\abalance\x12\x1a\n" +
 	"\bcurrency\x18\x02 \x01(\tR\bcurrency\"\xbd\x01\n" +

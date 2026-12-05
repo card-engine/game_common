@@ -71,6 +71,7 @@ message BetRequest{
     string transactionId = 12; // 下注交易id
     bool isFree = 13; // 是否免费模式
     string preTransactionId = 14; // 上一次下注交易id
+    string proxyModel = 15; // 代理模式：默认空自研，Gxx/Api5/Yono/Ai777等
 }
 
 message BetReply{
@@ -90,6 +91,7 @@ message WinRequest{
     string betTransactionId = 9; // 下注交易id(必填，用来查关联下注记录)
     bytes game_data = 10; // 游戏数据
     bool isFinished = 11; //本局是否结束
+    string proxyModel = 12; // 代理模式：默认空自研，Gxx/Api5/Yono/Ai777等
 }
 
 message WinReply{
@@ -107,6 +109,7 @@ message RefundRequest{
     string gameBrand = 6; //游戏品牌
     string gameId = 7; //游戏id
     string betTransactionId = 8; // 下注交易id(必填，用来查关联下注记录)
+    string proxyModel = 9; // 代理模式：默认空自研，Gxx/Api5/Yono/Ai777等
 }
 
 message RefundReply{
@@ -204,6 +207,7 @@ message TransactionRequest{
     string preTransactionId = 14; // 上一次交易id
     string transactionType = 15;    // 交易类型: bet-下注, win-派彩, refund-退钱
     google.protobuf.Timestamp created_at = 16;
+    string proxyModel = 17; // 代理模式：默认空自研，Gxx/Api5/Yono/Ai777等
 }
 
 message TransactionReply{
@@ -232,6 +236,7 @@ message TransferRequest {
     bool is_buy = 17;
     string bet_tid = 18;           // 关联下注 tid，非必填
     string settlement_type = 19; // 空/sync | session | transfer
+    string proxyModel = 20; // 代理模式：默认空自研，Gxx/Api5/Yono/Ai777等
 }
 
 message TransferReply {
