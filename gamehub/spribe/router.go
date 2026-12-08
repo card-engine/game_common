@@ -87,7 +87,11 @@ func (r *SpribeRouter) Route() {
 			_, msg, err := c.ReadMessage()
 
 			if err != nil {
-				r.log.Errorf("read websocket message error: %v", err)
+				if isNormalWebSocketClose(err) {
+					r.log.Infof("websocket closed: %v", err)
+				} else {
+					r.log.Errorf("read websocket message error: %v", err)
+				}
 				break
 			}
 
@@ -248,6 +252,16 @@ func (s *SpribeRouter) onMessage(player types.PlayerImp, buff []byte) error {
 
 func (s *SpribeRouter) onDisconnect(player types.PlayerImp) error {
 	return s.roomManager.OnDisConnect(player)
+}
+
+// 客户端正常离开 / 无握手断线（关页、切后台、网络闪断等）不算服务异常。
+func isNormalWebSocketClose(err error) bool {
+	return websocket.IsCloseError(err,
+		websocket.CloseNormalClosure,
+		websocket.CloseGoingAway,
+		websocket.CloseNoStatusReceived,
+		websocket.CloseAbnormalClosure,
+	)
 }
 
 func (s *SpribeRouter) Send(c *websocket.Conn, controller int16, action uint8, payload sfs.SFSObject) error {
