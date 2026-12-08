@@ -16,6 +16,10 @@ service ControlApi {
   rpc StartNurture(StartNurtureRequest) returns (StartNurtureReply);
   // CancelNurture 取消当前 active 养客。
   rpc CancelNurture(CancelNurtureRequest) returns (CancelNurtureReply);
+  // StartKill 开启运营杀客。已有新手/养客时顶替；已有杀客失败。只传止损。
+  rpc StartKill(StartKillRequest) returns (StartKillReply);
+  // CancelKill 取消当前 active 杀客。
+  rpc CancelKill(CancelKillRequest) returns (CancelKillReply);
 }
 
 message DecideRequest {
@@ -101,4 +105,30 @@ message CancelNurtureReply {
 message NurturePlayerFailure {
   string playerId = 1;
   string reason = 2; // already_active / not_active / invalid / coin_merchant / store
+}
+
+message StartKillRequest {
+  string appId = 1;
+  repeated string playerIds = 2;
+  double stopProfit = 3; // 止损绝对值 >0；局数/天数服务端写死
+}
+
+message StartKillReply {
+  repeated string okPlayerIds = 1;
+  repeated KillPlayerFailure failed = 2;
+}
+
+message CancelKillRequest {
+  string appId = 1;
+  repeated string playerIds = 2;
+}
+
+message CancelKillReply {
+  repeated string okPlayerIds = 1;
+  repeated KillPlayerFailure failed = 2;
+}
+
+message KillPlayerFailure {
+  string playerId = 1;
+  string reason = 2; // already_active / not_active / invalid / coin_merchant / store / busy
 }

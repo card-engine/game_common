@@ -530,7 +530,7 @@ type StartNurtureRequest struct {
 	AppId         string                 `protobuf:"bytes,1,opt,name=appId,proto3" json:"appId,omitempty"`
 	PlayerIds     []string               `protobuf:"bytes,2,rep,name=playerIds,proto3" json:"playerIds,omitempty"`
 	StopProfit    float64                `protobuf:"fixed64,3,opt,name=stopProfit,proto3" json:"stopProfit,omitempty"` // 养客金额 / 止盈
-	PatronType    int32                  `protobuf:"varint,4,opt,name=patronType,proto3" json:"patronType,omitempty"`  // 0 快速 / 1 慢速 / 2 极速；显式档位非 0 时覆盖预设
+	PatronType    int32                  `protobuf:"varint,4,opt,name=patronType,proto3" json:"patronType,omitempty"`  // 0 慢速(150/20/30) / 1 快速(250/30/15) / 2 极速(500/50/10)；显式档位非 0 时覆盖预设
 	TargetRtp     int32                  `protobuf:"varint,5,opt,name=targetRtp,proto3" json:"targetRtp,omitempty"`
 	MaxWinRate    float64                `protobuf:"fixed64,6,opt,name=maxWinRate,proto3" json:"maxWinRate,omitempty"`
 	RoundLimit    int32                  `protobuf:"varint,7,opt,name=roundLimit,proto3" json:"roundLimit,omitempty"`
@@ -841,6 +841,274 @@ func (x *NurturePlayerFailure) GetReason() string {
 	return ""
 }
 
+type StartKillRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AppId         string                 `protobuf:"bytes,1,opt,name=appId,proto3" json:"appId,omitempty"`
+	PlayerIds     []string               `protobuf:"bytes,2,rep,name=playerIds,proto3" json:"playerIds,omitempty"`
+	StopProfit    float64                `protobuf:"fixed64,3,opt,name=stopProfit,proto3" json:"stopProfit,omitempty"` // 止损绝对值 >0；局数/天数服务端写死
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StartKillRequest) Reset() {
+	*x = StartKillRequest{}
+	mi := &file_history_v1_control_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartKillRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartKillRequest) ProtoMessage() {}
+
+func (x *StartKillRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_history_v1_control_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartKillRequest.ProtoReflect.Descriptor instead.
+func (*StartKillRequest) Descriptor() ([]byte, []int) {
+	return file_history_v1_control_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *StartKillRequest) GetAppId() string {
+	if x != nil {
+		return x.AppId
+	}
+	return ""
+}
+
+func (x *StartKillRequest) GetPlayerIds() []string {
+	if x != nil {
+		return x.PlayerIds
+	}
+	return nil
+}
+
+func (x *StartKillRequest) GetStopProfit() float64 {
+	if x != nil {
+		return x.StopProfit
+	}
+	return 0
+}
+
+type StartKillReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OkPlayerIds   []string               `protobuf:"bytes,1,rep,name=okPlayerIds,proto3" json:"okPlayerIds,omitempty"`
+	Failed        []*KillPlayerFailure   `protobuf:"bytes,2,rep,name=failed,proto3" json:"failed,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StartKillReply) Reset() {
+	*x = StartKillReply{}
+	mi := &file_history_v1_control_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartKillReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartKillReply) ProtoMessage() {}
+
+func (x *StartKillReply) ProtoReflect() protoreflect.Message {
+	mi := &file_history_v1_control_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartKillReply.ProtoReflect.Descriptor instead.
+func (*StartKillReply) Descriptor() ([]byte, []int) {
+	return file_history_v1_control_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *StartKillReply) GetOkPlayerIds() []string {
+	if x != nil {
+		return x.OkPlayerIds
+	}
+	return nil
+}
+
+func (x *StartKillReply) GetFailed() []*KillPlayerFailure {
+	if x != nil {
+		return x.Failed
+	}
+	return nil
+}
+
+type CancelKillRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AppId         string                 `protobuf:"bytes,1,opt,name=appId,proto3" json:"appId,omitempty"`
+	PlayerIds     []string               `protobuf:"bytes,2,rep,name=playerIds,proto3" json:"playerIds,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CancelKillRequest) Reset() {
+	*x = CancelKillRequest{}
+	mi := &file_history_v1_control_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelKillRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelKillRequest) ProtoMessage() {}
+
+func (x *CancelKillRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_history_v1_control_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelKillRequest.ProtoReflect.Descriptor instead.
+func (*CancelKillRequest) Descriptor() ([]byte, []int) {
+	return file_history_v1_control_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *CancelKillRequest) GetAppId() string {
+	if x != nil {
+		return x.AppId
+	}
+	return ""
+}
+
+func (x *CancelKillRequest) GetPlayerIds() []string {
+	if x != nil {
+		return x.PlayerIds
+	}
+	return nil
+}
+
+type CancelKillReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OkPlayerIds   []string               `protobuf:"bytes,1,rep,name=okPlayerIds,proto3" json:"okPlayerIds,omitempty"`
+	Failed        []*KillPlayerFailure   `protobuf:"bytes,2,rep,name=failed,proto3" json:"failed,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CancelKillReply) Reset() {
+	*x = CancelKillReply{}
+	mi := &file_history_v1_control_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelKillReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelKillReply) ProtoMessage() {}
+
+func (x *CancelKillReply) ProtoReflect() protoreflect.Message {
+	mi := &file_history_v1_control_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelKillReply.ProtoReflect.Descriptor instead.
+func (*CancelKillReply) Descriptor() ([]byte, []int) {
+	return file_history_v1_control_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *CancelKillReply) GetOkPlayerIds() []string {
+	if x != nil {
+		return x.OkPlayerIds
+	}
+	return nil
+}
+
+func (x *CancelKillReply) GetFailed() []*KillPlayerFailure {
+	if x != nil {
+		return x.Failed
+	}
+	return nil
+}
+
+type KillPlayerFailure struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PlayerId      string                 `protobuf:"bytes,1,opt,name=playerId,proto3" json:"playerId,omitempty"`
+	Reason        string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"` // already_active / not_active / invalid / coin_merchant / store / busy
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KillPlayerFailure) Reset() {
+	*x = KillPlayerFailure{}
+	mi := &file_history_v1_control_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KillPlayerFailure) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KillPlayerFailure) ProtoMessage() {}
+
+func (x *KillPlayerFailure) ProtoReflect() protoreflect.Message {
+	mi := &file_history_v1_control_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KillPlayerFailure.ProtoReflect.Descriptor instead.
+func (*KillPlayerFailure) Descriptor() ([]byte, []int) {
+	return file_history_v1_control_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *KillPlayerFailure) GetPlayerId() string {
+	if x != nil {
+		return x.PlayerId
+	}
+	return ""
+}
+
+func (x *KillPlayerFailure) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
 var File_history_v1_control_proto protoreflect.FileDescriptor
 
 const file_history_v1_control_proto_rawDesc = "" +
@@ -926,14 +1194,35 @@ const file_history_v1_control_proto_rawDesc = "" +
 	"\x06failed\x18\x02 \x03(\v2 .control.v1.NurturePlayerFailureR\x06failed\"J\n" +
 	"\x14NurturePlayerFailure\x12\x1a\n" +
 	"\bplayerId\x18\x01 \x01(\tR\bplayerId\x12\x16\n" +
-	"\x06reason\x18\x02 \x01(\tR\x06reason2\xec\x02\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\"f\n" +
+	"\x10StartKillRequest\x12\x14\n" +
+	"\x05appId\x18\x01 \x01(\tR\x05appId\x12\x1c\n" +
+	"\tplayerIds\x18\x02 \x03(\tR\tplayerIds\x12\x1e\n" +
+	"\n" +
+	"stopProfit\x18\x03 \x01(\x01R\n" +
+	"stopProfit\"i\n" +
+	"\x0eStartKillReply\x12 \n" +
+	"\vokPlayerIds\x18\x01 \x03(\tR\vokPlayerIds\x125\n" +
+	"\x06failed\x18\x02 \x03(\v2\x1d.control.v1.KillPlayerFailureR\x06failed\"G\n" +
+	"\x11CancelKillRequest\x12\x14\n" +
+	"\x05appId\x18\x01 \x01(\tR\x05appId\x12\x1c\n" +
+	"\tplayerIds\x18\x02 \x03(\tR\tplayerIds\"j\n" +
+	"\x0fCancelKillReply\x12 \n" +
+	"\vokPlayerIds\x18\x01 \x03(\tR\vokPlayerIds\x125\n" +
+	"\x06failed\x18\x02 \x03(\v2\x1d.control.v1.KillPlayerFailureR\x06failed\"G\n" +
+	"\x11KillPlayerFailure\x12\x1a\n" +
+	"\bplayerId\x18\x01 \x01(\tR\bplayerId\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason2\xfd\x03\n" +
 	"\n" +
 	"ControlApi\x12<\n" +
 	"\x06Decide\x12\x19.control.v1.DecideRequest\x1a\x17.control.v1.DecideReply\x12<\n" +
 	"\x06Settle\x12\x19.control.v1.SettleRequest\x1a\x17.control.v1.SettleReply\x12?\n" +
 	"\aRelease\x12\x1a.control.v1.ReleaseRequest\x1a\x18.control.v1.ReleaseReply\x12N\n" +
 	"\fStartNurture\x12\x1f.control.v1.StartNurtureRequest\x1a\x1d.control.v1.StartNurtureReply\x12Q\n" +
-	"\rCancelNurture\x12 .control.v1.CancelNurtureRequest\x1a\x1e.control.v1.CancelNurtureReplyBc\n" +
+	"\rCancelNurture\x12 .control.v1.CancelNurtureRequest\x1a\x1e.control.v1.CancelNurtureReply\x12E\n" +
+	"\tStartKill\x12\x1c.control.v1.StartKillRequest\x1a\x1a.control.v1.StartKillReply\x12H\n" +
+	"\n" +
+	"CancelKill\x12\x1d.control.v1.CancelKillRequest\x1a\x1b.control.v1.CancelKillReplyBc\n" +
 	"\x19dev.kratos.api.control.v1B\x0eControlProtoV1P\x01Z4github.com/card-engine/game_common/api/history/v1;v1b\x06proto3"
 
 var (
@@ -948,7 +1237,7 @@ func file_history_v1_control_proto_rawDescGZIP() []byte {
 	return file_history_v1_control_proto_rawDescData
 }
 
-var file_history_v1_control_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_history_v1_control_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_history_v1_control_proto_goTypes = []any{
 	(*DecideRequest)(nil),        // 0: control.v1.DecideRequest
 	(*DecideReply)(nil),          // 1: control.v1.DecideReply
@@ -961,25 +1250,36 @@ var file_history_v1_control_proto_goTypes = []any{
 	(*CancelNurtureRequest)(nil), // 8: control.v1.CancelNurtureRequest
 	(*CancelNurtureReply)(nil),   // 9: control.v1.CancelNurtureReply
 	(*NurturePlayerFailure)(nil), // 10: control.v1.NurturePlayerFailure
+	(*StartKillRequest)(nil),     // 11: control.v1.StartKillRequest
+	(*StartKillReply)(nil),       // 12: control.v1.StartKillReply
+	(*CancelKillRequest)(nil),    // 13: control.v1.CancelKillRequest
+	(*CancelKillReply)(nil),      // 14: control.v1.CancelKillReply
+	(*KillPlayerFailure)(nil),    // 15: control.v1.KillPlayerFailure
 }
 var file_history_v1_control_proto_depIdxs = []int32{
 	10, // 0: control.v1.StartNurtureReply.failed:type_name -> control.v1.NurturePlayerFailure
 	10, // 1: control.v1.CancelNurtureReply.failed:type_name -> control.v1.NurturePlayerFailure
-	0,  // 2: control.v1.ControlApi.Decide:input_type -> control.v1.DecideRequest
-	2,  // 3: control.v1.ControlApi.Settle:input_type -> control.v1.SettleRequest
-	4,  // 4: control.v1.ControlApi.Release:input_type -> control.v1.ReleaseRequest
-	6,  // 5: control.v1.ControlApi.StartNurture:input_type -> control.v1.StartNurtureRequest
-	8,  // 6: control.v1.ControlApi.CancelNurture:input_type -> control.v1.CancelNurtureRequest
-	1,  // 7: control.v1.ControlApi.Decide:output_type -> control.v1.DecideReply
-	3,  // 8: control.v1.ControlApi.Settle:output_type -> control.v1.SettleReply
-	5,  // 9: control.v1.ControlApi.Release:output_type -> control.v1.ReleaseReply
-	7,  // 10: control.v1.ControlApi.StartNurture:output_type -> control.v1.StartNurtureReply
-	9,  // 11: control.v1.ControlApi.CancelNurture:output_type -> control.v1.CancelNurtureReply
-	7,  // [7:12] is the sub-list for method output_type
-	2,  // [2:7] is the sub-list for method input_type
-	2,  // [2:2] is the sub-list for extension type_name
-	2,  // [2:2] is the sub-list for extension extendee
-	0,  // [0:2] is the sub-list for field type_name
+	15, // 2: control.v1.StartKillReply.failed:type_name -> control.v1.KillPlayerFailure
+	15, // 3: control.v1.CancelKillReply.failed:type_name -> control.v1.KillPlayerFailure
+	0,  // 4: control.v1.ControlApi.Decide:input_type -> control.v1.DecideRequest
+	2,  // 5: control.v1.ControlApi.Settle:input_type -> control.v1.SettleRequest
+	4,  // 6: control.v1.ControlApi.Release:input_type -> control.v1.ReleaseRequest
+	6,  // 7: control.v1.ControlApi.StartNurture:input_type -> control.v1.StartNurtureRequest
+	8,  // 8: control.v1.ControlApi.CancelNurture:input_type -> control.v1.CancelNurtureRequest
+	11, // 9: control.v1.ControlApi.StartKill:input_type -> control.v1.StartKillRequest
+	13, // 10: control.v1.ControlApi.CancelKill:input_type -> control.v1.CancelKillRequest
+	1,  // 11: control.v1.ControlApi.Decide:output_type -> control.v1.DecideReply
+	3,  // 12: control.v1.ControlApi.Settle:output_type -> control.v1.SettleReply
+	5,  // 13: control.v1.ControlApi.Release:output_type -> control.v1.ReleaseReply
+	7,  // 14: control.v1.ControlApi.StartNurture:output_type -> control.v1.StartNurtureReply
+	9,  // 15: control.v1.ControlApi.CancelNurture:output_type -> control.v1.CancelNurtureReply
+	12, // 16: control.v1.ControlApi.StartKill:output_type -> control.v1.StartKillReply
+	14, // 17: control.v1.ControlApi.CancelKill:output_type -> control.v1.CancelKillReply
+	11, // [11:18] is the sub-list for method output_type
+	4,  // [4:11] is the sub-list for method input_type
+	4,  // [4:4] is the sub-list for extension type_name
+	4,  // [4:4] is the sub-list for extension extendee
+	0,  // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_history_v1_control_proto_init() }
@@ -993,7 +1293,7 @@ func file_history_v1_control_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_history_v1_control_proto_rawDesc), len(file_history_v1_control_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   11,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

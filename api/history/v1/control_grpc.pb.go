@@ -24,6 +24,8 @@ const (
 	ControlApi_Release_FullMethodName       = "/control.v1.ControlApi/Release"
 	ControlApi_StartNurture_FullMethodName  = "/control.v1.ControlApi/StartNurture"
 	ControlApi_CancelNurture_FullMethodName = "/control.v1.ControlApi/CancelNurture"
+	ControlApi_StartKill_FullMethodName     = "/control.v1.ControlApi/StartKill"
+	ControlApi_CancelKill_FullMethodName    = "/control.v1.ControlApi/CancelKill"
 )
 
 // ControlApiClient is the client API for ControlApi service.
@@ -39,6 +41,10 @@ type ControlApiClient interface {
 	StartNurture(ctx context.Context, in *StartNurtureRequest, opts ...grpc.CallOption) (*StartNurtureReply, error)
 	// CancelNurture 取消当前 active 养客。
 	CancelNurture(ctx context.Context, in *CancelNurtureRequest, opts ...grpc.CallOption) (*CancelNurtureReply, error)
+	// StartKill 开启运营杀客。已有新手/养客时顶替；已有杀客失败。只传止损。
+	StartKill(ctx context.Context, in *StartKillRequest, opts ...grpc.CallOption) (*StartKillReply, error)
+	// CancelKill 取消当前 active 杀客。
+	CancelKill(ctx context.Context, in *CancelKillRequest, opts ...grpc.CallOption) (*CancelKillReply, error)
 }
 
 type controlApiClient struct {
@@ -99,6 +105,26 @@ func (c *controlApiClient) CancelNurture(ctx context.Context, in *CancelNurtureR
 	return out, nil
 }
 
+func (c *controlApiClient) StartKill(ctx context.Context, in *StartKillRequest, opts ...grpc.CallOption) (*StartKillReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(StartKillReply)
+	err := c.cc.Invoke(ctx, ControlApi_StartKill_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *controlApiClient) CancelKill(ctx context.Context, in *CancelKillRequest, opts ...grpc.CallOption) (*CancelKillReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CancelKillReply)
+	err := c.cc.Invoke(ctx, ControlApi_CancelKill_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ControlApiServer is the server API for ControlApi service.
 // All implementations must embed UnimplementedControlApiServer
 // for forward compatibility.
@@ -112,6 +138,10 @@ type ControlApiServer interface {
 	StartNurture(context.Context, *StartNurtureRequest) (*StartNurtureReply, error)
 	// CancelNurture 取消当前 active 养客。
 	CancelNurture(context.Context, *CancelNurtureRequest) (*CancelNurtureReply, error)
+	// StartKill 开启运营杀客。已有新手/养客时顶替；已有杀客失败。只传止损。
+	StartKill(context.Context, *StartKillRequest) (*StartKillReply, error)
+	// CancelKill 取消当前 active 杀客。
+	CancelKill(context.Context, *CancelKillRequest) (*CancelKillReply, error)
 	mustEmbedUnimplementedControlApiServer()
 }
 
@@ -136,6 +166,12 @@ func (UnimplementedControlApiServer) StartNurture(context.Context, *StartNurture
 }
 func (UnimplementedControlApiServer) CancelNurture(context.Context, *CancelNurtureRequest) (*CancelNurtureReply, error) {
 	return nil, status.Error(codes.Unimplemented, "method CancelNurture not implemented")
+}
+func (UnimplementedControlApiServer) StartKill(context.Context, *StartKillRequest) (*StartKillReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method StartKill not implemented")
+}
+func (UnimplementedControlApiServer) CancelKill(context.Context, *CancelKillRequest) (*CancelKillReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method CancelKill not implemented")
 }
 func (UnimplementedControlApiServer) mustEmbedUnimplementedControlApiServer() {}
 func (UnimplementedControlApiServer) testEmbeddedByValue()                    {}
@@ -248,6 +284,42 @@ func _ControlApi_CancelNurture_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ControlApi_StartKill_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StartKillRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ControlApiServer).StartKill(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ControlApi_StartKill_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ControlApiServer).StartKill(ctx, req.(*StartKillRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ControlApi_CancelKill_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CancelKillRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ControlApiServer).CancelKill(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ControlApi_CancelKill_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ControlApiServer).CancelKill(ctx, req.(*CancelKillRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ControlApi_ServiceDesc is the grpc.ServiceDesc for ControlApi service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -274,6 +346,14 @@ var ControlApi_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CancelNurture",
 			Handler:    _ControlApi_CancelNurture_Handler,
+		},
+		{
+			MethodName: "StartKill",
+			Handler:    _ControlApi_StartKill_Handler,
+		},
+		{
+			MethodName: "CancelKill",
+			Handler:    _ControlApi_CancelKill_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
