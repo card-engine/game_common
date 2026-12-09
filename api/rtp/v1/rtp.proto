@@ -59,6 +59,7 @@ message SelectSpinReply{
     repeated SpinData dataGroup = 14; // 分组结果集
     string controlTag = 15; // 控制标记
     string rtpModel = 16; // 游戏RTP模型
+    double forestWin = 17; // 预测派彩，可用于对比检查实际派彩差异
 }
 
 message SpinData {
