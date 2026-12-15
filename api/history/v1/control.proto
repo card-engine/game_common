@@ -16,6 +16,8 @@ service ControlApi {
   rpc StartNurture(StartNurtureRequest) returns (StartNurtureReply);
   // CancelNurture 取消当前 active 养客。
   rpc CancelNurture(CancelNurtureRequest) returns (CancelNurtureReply);
+  // GetNurtureProgress 查询玩家最近一次养客进度。
+  rpc GetNurtureProgress(GetNurtureProgressRequest) returns (GetNurtureProgressReply);
   // StartKill 开启运营杀客。已有新手/养客时顶替；已有杀客失败。只传止损。
   rpc StartKill(StartKillRequest) returns (StartKillReply);
   // CancelKill 取消当前 active 杀客。
@@ -105,6 +107,27 @@ message CancelNurtureReply {
 message NurturePlayerFailure {
   string playerId = 1;
   string reason = 2; // already_active / not_active / invalid / coin_merchant / store
+}
+
+// GetNurtureProgressRequest 按玩家批量查最近一次养客。
+message GetNurtureProgressRequest {
+  string appId = 1;
+  repeated string playerIds = 2;
+}
+
+message GetNurtureProgressReply {
+  repeated NurtureProgressItem items = 1;
+}
+
+// NurtureProgressItem status 已归一为 active | ended；无养客记录的玩家不出现在列表。
+message NurtureProgressItem {
+  string playerId = 1;
+  string status = 2;     // active | ended
+  double profit = 3;     // 已结算净盈利
+  int32 rounds = 4;      // 已保护局数
+  double stopProfit = 5; // 预期止盈
+  int64 expireAt = 6;    // 计划结束 unix 秒；0=无
+  int64 endedAt = 7;     // 实际结束 unix 秒；0=无
 }
 
 message StartKillRequest {

@@ -32,3 +32,8 @@ func StartNurture(ctx context.Context, grpcClient *google_grpc.ClientConn, req *
 func CancelNurture(ctx context.Context, grpcClient *google_grpc.ClientConn, req *v1.CancelNurtureRequest) (*v1.CancelNurtureReply, error) {
 	return v1.NewControlApiClient(grpcClient).CancelNurture(ctx, req)
 }
+
+// GetNurtureProgress 查询玩家最近一次养客进度。
+func GetNurtureProgress(ctx context.Context, grpcClient *google_grpc.ClientConn, req *v1.GetNurtureProgressRequest) (*v1.GetNurtureProgressReply, error) {
+	return v1.NewControlApiClient(grpcClient).GetNurtureProgress(ctx, req)
+}
