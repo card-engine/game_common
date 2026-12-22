@@ -36,6 +36,12 @@ func TestCurrencySymbolAndNormalize(t *testing.T) {
 	if got := CurrencySymbol(""); got != "$" {
 		t.Fatalf("CurrencySymbol(\"\")=%q", got)
 	}
+	if got := CurrencySymbolOrEmpty(""); got != "" {
+		t.Fatalf("CurrencySymbolOrEmpty(\"\")=%q want empty", got)
+	}
+	if got := CurrencySymbolOrEmpty(" usd "); got != "$" {
+		t.Fatalf("CurrencySymbolOrEmpty(usd)=%q want $", got)
+	}
 	if got := NormalizeCurrency(""); got != "USD" {
 		t.Fatalf("NormalizeCurrency(\"\")=%q", got)
 	}

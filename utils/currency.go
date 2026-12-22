@@ -258,6 +258,15 @@ func CurrencySymbol(isoCode string) string {
 	return code
 }
 
+// CurrencySymbolOrEmpty 返回 PG 使用的货币符号；空货币保持为空字符串。
+// 与 CurrencySymbol 保持不同：CurrencySymbol 的空值仍按历史约定返回 "$"。
+func CurrencySymbolOrEmpty(isoCode string) string {
+	if strings.TrimSpace(isoCode) == "" {
+		return ""
+	}
+	return GetCurrencySymbol(isoCode)
+}
+
 // GetRandomCurrencyCode 随机获取一个常见货币代码。
 func GetRandomCurrencyCode() string {
 	keys := []string{
