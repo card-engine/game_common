@@ -111,17 +111,17 @@ func TestManagerRefreshUnknownType(t *testing.T) {
 }
 
 func TestStoreRefreshIntervals(t *testing.T) {
-	if got := NewAppInfoStore(nil).RefreshInterval(); got != 5*time.Minute {
-		t.Fatalf("appinfo want 5m, got %s", got)
+	if got := NewAppInfoStore(nil).RefreshInterval(); got != 10*time.Minute {
+		t.Fatalf("appinfo want 10m, got %s", got)
 	}
-	if got := NewAppGameStore(nil).RefreshInterval(); got != 80*time.Minute {
-		t.Fatalf("appgame want 80m, got %s", got)
+	if got := NewAppGameStore(nil).RefreshInterval(); got != 15*time.Minute {
+		t.Fatalf("appgame want 15m, got %s", got)
 	}
 	if got := NewGameInfoStore(nil).RefreshInterval(); got != 30*time.Minute {
 		t.Fatalf("gameinfo want 30m, got %s", got)
 	}
-	if got := NewAppGameBrandStore(nil).RefreshInterval(); got != 10*time.Minute {
-		t.Fatalf("appgamebrand want 10m, got %s", got)
+	if got := NewAppGameBrandStore(nil).RefreshInterval(); got != 1*time.Hour {
+		t.Fatalf("appgamebrand want 1h, got %s", got)
 	}
 }
 
@@ -295,6 +295,125 @@ func TestAppGameKeyCaseInsensitive(t *testing.T) {
 	}
 	if AppGameKey("1111", "PG", "40") != AppGameKey(" 1111 ", "pg", "40") {
 		t.Fatal("AppGameKey should ignore case and surrounding space")
+	}
+}
+
+func TestAppGameSlimFields(t *testing.T) {
+	s := NewAppGameStore(nil)
+	now := time.Now()
+	s.put(&models.AppGame{
+		ID:           9,
+		AppId:        "app1",
+		GameBrand:    "jili",
+		GameId:       "1001",
+		GameName:     "demo",
+		GameFullName: "Demo Game",
+		GameIcon:     "https://cdn.example/icon.png",
+		GameType:     "slot",
+		Status:       "ENABLE",
+		Rtp:          "96",
+		RtpModel:     "Dynamic",
+		ProxyModel:   "Local",
+		ConfigJson:   `{"control_config":{}}`,
+		CreatedAt:    now,
+		UpdatedAt:    now,
+	})
+	got, ok := s.Get("app1", "jili", "1001")
+	if !ok || got == nil {
+		t.Fatal("expected cached app game")
+	}
+	if got.GameIcon != "" {
+		t.Fatalf("GameIcon should not be cached, got %q", got.GameIcon)
+	}
+	if !got.CreatedAt.IsZero() || !got.UpdatedAt.IsZero() {
+		t.Fatalf("timestamps should not be cached: created=%v updated=%v", got.CreatedAt, got.UpdatedAt)
+	}
+	if got.ID != 9 || got.GameName != "demo" || got.GameFullName != "Demo Game" ||
+		got.GameType != "slot" || got.Status != "ENABLE" || got.Rtp != "96" ||
+		got.RtpModel != "Dynamic" || got.ProxyModel != "Local" || got.ConfigJson == "" {
+		t.Fatalf("runtime fields missing: %+v", got)
+	}
+}
+
+func TestAppGameFingerprintDiff(t *testing.T) {
+	t1 := time.Unix(100, 0)
+	t2 := time.Unix(200, 0)
+	local := map[string]appGameFingerprint{
+		"app1": {Count: 2, MaxUpdatedAt: t1, MaxID: 10},
+		"app2": {Count: 1, MaxUpdatedAt: t1, MaxID: 20},
+		"app3": {Count: 3, MaxUpdatedAt: t1, MaxID: 30},
+	}
+	remote := []appGameFPRow{
+		{AppID: "app1", Cnt: 2, MaxUpdatedAt: t1, MaxID: 10},
+		{AppID: "APP2", Cnt: 2, MaxUpdatedAt: t2, MaxID: 21},
+		{AppID: "app4", Cnt: 1, MaxUpdatedAt: t1, MaxID: 40},
+	}
+
+	dirty, gone := diffAppGameFingerprints(local, remote)
+	dirtySet := map[string]bool{}
+	for _, id := range dirty {
+		dirtySet[cacheKeyPart(id)] = true
+	}
+	if dirtySet["app1"] {
+		t.Fatal("unchanged app1 should not be dirty")
+	}
+	if !dirtySet["app2"] {
+		t.Fatal("changed app2 should be dirty")
+	}
+	if !dirtySet["app4"] {
+		t.Fatal("new app4 should be dirty")
+	}
+	if len(dirty) != 2 {
+		t.Fatalf("dirty=%v", dirty)
+	}
+	if len(gone) != 1 || gone[0] != "app3" {
+		t.Fatalf("gone=%v", gone)
+	}
+}
+
+func TestShouldFullReloadAppGame(t *testing.T) {
+	if shouldFullReloadAppGame(0, 100) {
+		t.Fatal("no dirty apps should skip full reload")
+	}
+	if shouldFullReloadAppGame(10, 1000) {
+		t.Fatal("small dirty set should stay incremental")
+	}
+	if !shouldFullReloadAppGame(51, 1000) {
+		t.Fatal("dirty apps over limit should full reload")
+	}
+	if !shouldFullReloadAppGame(3, 10) {
+		t.Fatal("dirty ratio over 20% should full reload")
+	}
+}
+
+func TestAppGameBucketFingerprint(t *testing.T) {
+	s := NewAppGameStore(nil)
+	t1 := time.Unix(100, 0)
+	t2 := time.Unix(200, 0)
+	s.replaceByAppID("app1", []models.AppGame{
+		{ID: 3, AppId: "app1", GameBrand: "jili", GameId: "1001", UpdatedAt: t1},
+		{ID: 8, AppId: "app1", GameBrand: "pg", GameId: "2001", UpdatedAt: t2},
+	})
+	fp := s.snapshotFingerprints()["app1"]
+	if fp.Count != 2 || fp.MaxID != 8 || fp.MaxUpdatedAt.Unix() != t2.Unix() {
+		t.Fatalf("unexpected fingerprint: %+v", fp)
+	}
+}
+
+func TestAppGameDropGoneApps(t *testing.T) {
+	s := NewAppGameStore(nil)
+	s.replaceByAppID("app1", []models.AppGame{
+		{ID: 1, AppId: "app1", GameBrand: "jili", GameId: "1001"},
+	})
+	s.replaceByAppID("app2", []models.AppGame{
+		{ID: 2, AppId: "app2", GameBrand: "pg", GameId: "2001"},
+	})
+	s.dropApps([]string{"APP1"})
+	if _, ok := s.Get("app1", "jili", "1001"); ok {
+		t.Fatal("gone app1 should be removed")
+	}
+	if _, ok := s.Get("app2", "pg", "2001"); !ok {
+		t.Fatal("app2 should remain")
 	}
 }
 
