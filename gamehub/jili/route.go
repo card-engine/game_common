@@ -146,7 +146,11 @@ func (s *JiliRouter) onWebSocketHandler(token, retryCount string, c *websocket.C
 		_, msg, err := c.ReadMessage()
 
 		if err != nil {
-			s.log.Errorf("read websocket message error: %v", err)
+			if isNormalWebSocketClose(err) {
+				s.log.Infof("websocket closed: %v", err)
+			} else {
+				s.log.Errorf("read websocket message error: %v", err)
+			}
 			break
 		}
 
@@ -173,4 +177,14 @@ func (s *JiliRouter) onWebSocketHandler(token, retryCount string, c *websocket.C
 
 func (s *JiliRouter) onDisconnect(player types.PlayerImp) error {
 	return s.roomManager.OnDisConnect(player)
+}
+
+// 客户端正常离开 / 无握手断线（关页、切后台、网络闪断等）不算服务异常。
+func isNormalWebSocketClose(err error) bool {
+	return websocket.IsCloseError(err,
+		websocket.CloseNormalClosure,
+		websocket.CloseGoingAway,
+		websocket.CloseNoStatusReceived,
+		websocket.CloseAbnormalClosure,
+	)
 }
